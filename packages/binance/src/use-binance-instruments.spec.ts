@@ -24,6 +24,7 @@ describe(useBinanceInstruments.name, () => {
     fixtures.givenGetExchangeInfoResponse(
       readMockObject('binance-exchange-info-response.json')
     );
+    fixtures.givenGetAccountResponse(readMockObject('binance-account-response.json'));
     const instruments = await fixtures.whenRequested();
 
     fixtures.thenGetExchangeInfoCalledOnce();
@@ -44,6 +45,9 @@ async function getFixtures() {
     givenGetExchangeInfoResponse: (response: any) => {
       connector.getExchangeInfo.mockReturnValue(response);
     },
+    givenGetAccountResponse: (response: any) => {
+      connector.account.mockReturnValue(response);
+    },
     whenRequested: async () =>
       await module.executeUsingModule(
         async () => await firstValueFrom(useBinanceInstruments())
@@ -56,8 +60,9 @@ async function getFixtures() {
 
 @provider()
 class BinanceConnectorMock
-  implements Pick<BinanceConnector, 'useServerTime' | 'getExchangeInfo'>
+  implements Pick<BinanceConnector, 'useServerTime' | 'getExchangeInfo' | 'account'>
 {
   useServerTime: jest.MockedFunction<BinanceConnector['useServerTime']> = jest.fn();
   getExchangeInfo: jest.MockedFunction<BinanceConnector['getExchangeInfo']> = jest.fn();
+  account: jest.MockedFunction<BinanceConnector['account']> = jest.fn();
 }
