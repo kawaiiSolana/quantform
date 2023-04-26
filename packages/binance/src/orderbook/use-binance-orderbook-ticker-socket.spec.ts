@@ -14,7 +14,7 @@ describe(useBinanceOrderbookTickerSocket.name, () => {
     fixtures = await getFixtures();
   });
 
-  test('pipe a trade', async () => {
+  test('pipe a message', async () => {
     fixtures.givenPayloadReceived(1, fixtures.payload);
 
     const changes = fixtures.whenOrderbookTickerSocketResolved();
