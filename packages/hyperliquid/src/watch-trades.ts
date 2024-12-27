@@ -1,7 +1,7 @@
 import { mergeMap } from 'rxjs';
 import { z } from 'zod';
 
-import { d, Instrument, useMemo } from '@quantform/core';
+import { d, Instrument, useMemo, useReplay } from '@quantform/core';
 
 import { useSocketSubscription } from './use-socket-subscription';
 
@@ -19,12 +19,18 @@ const payloadType = z.array(
 );
 
 export function watchTrades(instrument: Instrument) {
+  const key = discriminator(instrument);
+
   return useMemo(
     () =>
-      useSocketSubscription({ type: 'trades', coin: instrument.raw }).pipe(
+      useReplay(
+        useSocketSubscription({ type: 'trades', coin: instrument.raw }),
+        key
+      ).pipe(
         mergeMap(({ payload }) =>
           payloadType.parse(payload).map(it => ({
             timestamp: it.time,
+            instrument,
             price: d(it.px),
             size: d(it.sz),
             side: it.side,
@@ -34,6 +40,10 @@ export function watchTrades(instrument: Instrument) {
           }))
         )
       ),
-    ['hyperliquid', 'watch-trades', instrument]
+    key
   );
+}
+
+export function discriminator(instrument: Instrument) {
+  return ['hyperliquid', 'watch-trades', instrument];
 }
